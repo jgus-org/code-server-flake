@@ -40,16 +40,27 @@ declare -A platforms=(
 )
 
 declare -A new_hashes=()
+prefetch_err=$(mktemp) || {
+  echo "error: no writable, non-full temporary directory (TMPDIR=${TMPDIR:-/tmp})." >&2
+  exit 1
+}
+trap 'rm -f "${prefetch_err}"' EXIT
 for nix_system in "${!platforms[@]}"; do
   suffix="${platforms[$nix_system]}"
   url="https://github.com/${repo_owner}/${repo_name}/releases/download/v${new_version}/code-server-${new_version}-${suffix}.tar.gz"
   echo "Prefetching ${nix_system} (${suffix})..."
-  # Upstream drops prebuilt targets over time. A missing asset (404) means this release doesn't ship
-  # that platform — skip it rather than failing the bump.
-  if out=$(nix store prefetch-file --json --hash-type sha256 "${url}" 2>/dev/null); then
+  if out=$(nix store prefetch-file --json --hash-type sha256 "${url}" 2>"${prefetch_err}"); then
     new_hashes[$nix_system]=$(jq -r '.hash' <<<"${out}")
-  else
+    continue
+  fi
+  # Upstream drops prebuilt targets over time, but a failed prefetch is not absence: only HTTP 404 for the asset URL says this release doesn't ship that platform.
+  status=$(curl -sS -o /dev/null -I -L -w '%{http_code}' "${url}" || true)
+  if [[ ${status} == 404 ]]; then
     echo "  no ${suffix} asset for ${new_version}; dropping ${nix_system} from this release." >&2
+  else
+    echo "error: prefetch of ${url} failed (asset HTTP status ${status}); aborting." >&2
+    cat "${prefetch_err}" >&2
+    exit 1
   fi
 done
 

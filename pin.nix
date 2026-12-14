@@ -1,9 +1,9 @@
 # Auto-managed by `nix run .#update-version`. Manual edits will be overwritten by the next bump.
 {
   hashes = {
-    "aarch64-darwin" = "sha256-XCwhg7TU9OeX2DNcWjtTDBoOcRWu+qjIiYJAJJ6nkqw=";
-    "aarch64-linux" = "sha256-vjww5uQmkIEyTFI0cDXxy1Cp8vf/Iu3n/logqaiJS1k=";
-    "x86_64-linux" = "sha256-0/heFk6YTEHHY/4VWDo8EmRISfo1PxCgTEjpalpP8hA=";
+    "aarch64-darwin" = "sha256-lAu17NVnGHM27TYIwkBOIeN1KEZardtNb1tRTZML19s=";
+    "aarch64-linux" = "sha256-UUgaiRdU3CWFuG0AeuwkrGdUU/xe9s+jRsRGJEknc4Q=";
+    "x86_64-linux" = "sha256-YUh3z3EAXxTqJSvS2bHBIjfPfXNoHvFQ8N/38ThJ/bU=";
   };
-  version = "4.150.0";
+  version = "4.143.1";
 }

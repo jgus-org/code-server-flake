@@ -61,7 +61,6 @@
             mkdir -p $out
             cp -r . $out/
 
-            # Wrap the binary to find node and set up the environment
             wrapProgram $out/bin/code-server \
               --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.nodejs ]}
 
